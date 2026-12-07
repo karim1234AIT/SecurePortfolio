@@ -1,154 +1,104 @@
-\# SecurePortfolio
+# SecurePortfolio V2
 
+**Portfolio professionnel décentralisé · Blockchain · Cryptographie · IPFS**
 
+`Solidity` · `zkSync Era Sepolia` · `AES-256-GCM` · `RSA-OAEP` · `Node.js`
 
-Plateforme décentralisée de gestion sécurisée des portfolios professionnels pour le recrutement.
+Projet académique — ENIAD, Université Mohammed Premier.
 
+![Interface SecurePortfolio](docs/screenshots/01-dashboard.png)
 
+## Objectif
 
-Projet académique réalisé dans le cadre du module Technologie Blockchain à l'ENIAD — Université Mohammed Premier.
+Permettre à un candidat de préparer un dossier, de chiffrer ses documents et de gérer les autorisations de consultation des recruteurs sur un réseau de test.
 
+## Architecture
 
+```mermaid
+flowchart LR
+    A[Candidat] --> B[ZIP + AES-256-GCM]
+    B --> C[IPFS / Pinata]
+    B --> D[Keccak-256]
+    C --> E[Smart contract zkSync]
+    D --> E
+    E --> F[Contrôle des autorisations]
+    F --> G[Recruteur]
+    A --> H[Enveloppe RSA-OAEP]
+    H --> G
+    C --> G
+```
 
-\## Fonctionnalités
+## Fonctionnalités
 
+- Création et mise à jour du portfolio, avec historique.
+- Chiffrement dans le navigateur et stockage IPFS via Pinata.
+- Autorisation et révocation des recruteurs.
+- Partage de la clé AES via RSA-OAEP/SHA-256.
+- Vérification Keccak-256 et déchiffrement local.
 
+## Démonstration
 
-\- Création et gestion des dossiers de candidature.
+### Préparation et chiffrement du dossier
 
-\- Génération du portfolio JSON et intégration des PDF.
+![Préparation et chiffrement du dossier](docs/screenshots/02-encryption.png)
 
-\- Compression ZIP et chiffrement AES-256-GCM.
+### Portfolio version 2 et récupération IPFS vérifiée
 
-\- Stockage des dossiers chiffrés sur IPFS via Pinata.
+![Portfolio version 2 et récupération IPFS vérifiée](docs/screenshots/03-ipfs.png)
 
-\- Vérification d'intégrité avec Keccak-256.
+### Intégrité du fichier original : valid = true
 
-\- Enregistrement des métadonnées sur zkSync Era Sepolia.
+![Intégrité du fichier original : valid = true](docs/screenshots/04-integrity-valid.png)
 
-\- Autorisation et révocation des recruteurs.
+### Intégrité du fichier altéré : valid = false
 
-\- Gestion de l'historique des versions.
+![Intégrité du fichier altéré : valid = false](docs/screenshots/05-integrity-tampered.png)
 
-\- Partage sécurisé de la clé AES avec RSA-OAEP/SHA-256.
+### Consultation refusée après révocation
 
-\- Consultation et déchiffrement des documents depuis le navigateur.
+![Consultation refusée après révocation](docs/screenshots/06-access-denied.png)
 
-
-
-\## Technologies
-
-
-
-Solidity, Remix IDE, MetaMask, zkSync Era Sepolia, Ethers.js, Node.js, Express.js, IPFS, Pinata, HTML, CSS et JavaScript.
-
-
-
-\## Architecture
-
-
-
-Le smart contract conserve les métadonnées et les autorisations. Les documents sont chiffrés côté client avant leur stockage sur IPFS. Les clés de déchiffrement restent hors blockchain.
-
-
-
-\## Smart contract
-
-
-
-\- Réseau : zkSync Era Sepolia Testnet
-
-\- Chain ID : 300
-
-\- Adresse : `0xff40c0d8f0d78df78c5e9da12e9a0af2f3da3b1e`
-
-
-
-\## Structure du projet
-
-
-
-\- `contracts/` : smart contract Solidity.
-
-\- `public/` : interface Web et ABI.
-
-\- `scripts/` : génération, chiffrement, déchiffrement et vérification.
-
-\- `server.js` : serveur Express et intégration IPFS.
-
-\- `.env.example` : modèle de configuration.
-
-
-
-\## Installation
-
-
+## Installation locale
 
 Prérequis : Node.js, npm, MetaMask et un compte Pinata.
 
-
-
-```bash
-
-npm install
-
+```powershell
+npm ci
+Copy-Item .env.example .env
 ```
 
+Renseigner les paramètres Pinata dans `.env` localement, puis :
 
-
-Créer un fichier `.env` à partir de `.env.example` et renseigner les paramètres Pinata.
-
-
-
-```bash
-
+```powershell
 node server.js
-
 ```
 
+Ouvrir `http://localhost:3000`.
 
+## Smart contract
 
-Accéder à l'application : `http://localhost:3000`
-
-
-
-\## Tests réalisés
-
-
-
-| Test | Résultat |
-
+| Paramètre | Valeur |
 |---|---|
+| Réseau | zkSync Era Sepolia (testnet) |
+| Chain ID | 300 |
+| Contrat | `0xff40c0d8f0d78df78c5e9da12e9a0af2f3da3b1e` |
 
-| Création du portfolio | Réussi |
+## Structure
 
-| Mise à jour du portfolio | Réussi |
+- `contracts/` : Solidity.
+- `public/` : interface Web et ABI.
+- `scripts/` : génération, chiffrement, déchiffrement et vérification.
+- `server.js` : serveur Express et intégration IPFS.
+- `docs/screenshots/` : illustrations de la démonstration.
 
-| Chiffrement et déchiffrement | Réussi |
+## Sécurité et limites
 
-| Upload et récupération IPFS | Réussi |
+Démonstrateur académique sur testnet, non destiné à la production. Utiliser exclusivement des documents fictifs. Les métadonnées blockchain restent publiques. La révocation ne retire pas les copies ou clés déjà obtenues. La vérification d'intégrité ne prouve pas l'authenticité académique des documents. Ne jamais publier les clés privées, les clés AES ou les secrets Pinata.
 
-| Consultation autorisée | Réussi |
+## Équipe
 
-| Révocation | Réussi |
+AIT MBAREK Karim · IDCHAOUDI Youssef · TAHRI Mohammed
 
-| Consultation après révocation | Refusée |
-
-| Consultation par un compte non autorisé | Refusée |
-
-| Intégrité du fichier original | Valide |
-
-| Intégrité du fichier altéré | Non valide |
-
-
-
-\## Sécurité et limites
-
-
-
-Ce projet constitue un démonstrateur académique sur un réseau de test. Les clés secrètes et les documents personnels ne doivent pas être publiés dans le dépôt.
-
-
-
-Les métadonnées blockchain restent publiques. La révocation ne permet pas de supprimer les documents ou les clés précéd
-
+**Encadrant :** M. Fartitchou  
+**Module :** Technologie Blockchain — IRSI 3  
+**Année universitaire :** 2026–2027
